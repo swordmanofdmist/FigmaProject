@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.env
+.env.local
+.env.*.local
+backend/.env
+*.tsbuildinfo
+.tools/
+.tmp/
+TestResults/*.png
+TestResults/*.log
