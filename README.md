@@ -4,6 +4,8 @@ Next.js frontend and a JavaScript Express/MongoDB backend. Mission 2 supplies re
 
 ## Run locally
 
+**Both servers must be running:** `npm run dev` starts only the frontend. In a second terminal at the project root, run `npm run dev:api`. The API loads `backend/.env` regardless of the launch directory. Check <http://127.0.0.1:3001/api/health>: HTTP 200 means the API is connected to MongoDB; HTTP 503 means the database is unavailable. A connection refusal means the API is not running. Run backend tests from the root with `npm run test:api`.
+
 1. Start MongoDB. With Docker Desktop running, run `docker compose up -d` from this folder. The database is stored in a persistent Docker volume. You can also use a local MongoDB installation or MongoDB Atlas.
 2. In `backend`, run `npm install`. Copy `.env.example` to `.env` if it does not exist. Set `MONGODB_URI` to your database and `JWT_SECRET` to a random secret of at least 32 characters. Generate a secret with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
 3. In one terminal, run `npm run dev` from `backend`. The API listens on port 3001.

@@ -19,6 +19,14 @@ export async function register(req, res) {
   if (typeof email !== "string" || typeof username !== "string" || typeof password !== "string" || !["startup", "mentor"].includes(role)) {
     return res.status(400).json({ message: "Email, username, password and a valid role are required." });
   }
+  const profile = role === "mentor" ? { name, phone, desc } : { name, phone, representative, address, mentorEmail };
+  if (Object.values(profile).some(value => value !== undefined && typeof value !== "string") ||
+      (role === "mentor" && skills !== undefined && (!Array.isArray(skills) || skills.some(value => typeof value !== "string")))) {
+    return res.status(400).json({ message: "Enter valid profile details; skills must be a list of text values." });
+  }
+  if (role === "startup" && mentorEmail?.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mentorEmail.trim())) {
+    return res.status(400).json({ message: "Enter a valid mentor email or leave it empty." });
+  }
   if (password.length < 8 || Buffer.byteLength(password, "utf8") > 72 || !/[^A-Za-z]/.test(password) || !/[A-Za-z]/.test(password)) {
     return res.status(400).json({ message: "Use at least 8 characters, including a letter and a number or symbol (maximum 72 bytes)." });
   }

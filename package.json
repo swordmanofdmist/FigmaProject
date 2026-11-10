@@ -4,8 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
+    "dev:api": "npm --prefix backend run dev",
+    "start:api": "npm --prefix backend start",
+    "test:api": "npm --prefix backend test",
     "build": "next build",
     "start": "next start",
+    "seed": "npm --prefix backend run seed",
     "test": "node TestResults/auth-smoke.mjs",
     "test:workspace": "npm test -- --workspace",
     "lint": "eslint ."

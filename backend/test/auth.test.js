@@ -75,6 +75,28 @@ test("mentor registration and case-insensitive login work", async () => {
   assert.equal(data.user.role, "mentor");
 });
 
+test("registration rejects malformed optional profile fields without saving an account", async () => {
+  for (const fields of [{ name: 123 }, { phone: {} }, { mentorEmail: "invalid" },
+    { role: "mentor", skills: null }, { role: "mentor", skills: [123] }, { role: "mentor", desc: [] }]) {
+    const result = await post("register", { ...account, email: "invalid-profile@example.com", username: "invalid-profile", ...fields });
+    assert.equal(result.response.status, 400);
+  }
+  assert.equal(await User.exists({ email: "invalid-profile@example.com" }), null);
+});
+
+test("health reports readiness and database outages fail promptly", async () => {
+  const healthUrl = baseUrl.replace("/auth", "/health");
+  assert.equal((await fetch(healthUrl)).status, 200);
+  const uri = database.getUri();
+  await mongoose.disconnect();
+  try {
+    assert.equal((await fetch(healthUrl)).status, 503);
+    assert.equal((await post("register", account)).response.status, 503);
+  } finally {
+    await mongoose.connect(uri);
+  }
+});
+
 test("login returns a signed token and an HttpOnly cookie", async () => {
   const { response, data } = await post("login", { email: account.email, password: account.password });
   assert.equal(response.status, 200);

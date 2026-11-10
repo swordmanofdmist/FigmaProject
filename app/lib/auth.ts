@@ -16,7 +16,9 @@ export async function authRequest(path: string, body: object = {}) {
     throw new Error(error.name === "TimeoutError" ? "The request timed out. Please try again." : "Cannot reach the account service. Please try again shortly.");
   });
   if (response.status >= 500) throw new Error("Cannot reach the account service. Please try again shortly.");
-  const data = await response.json();
+  const data = await response.json().catch(() => {
+    throw new Error("The account service returned an invalid response. Please try again shortly.");
+  });
   if (!response.ok) throw new Error(data.message || "Please try again.");
   return data as { message: string; token?: string; user?: Account };
 }

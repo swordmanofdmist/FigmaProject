@@ -1,4 +1,4 @@
-import "dotenv/config";
+import "./config.js";
 import mongoose from "mongoose";
 import app from "./app.js";
 import User from "./models/User.js";
@@ -13,7 +13,12 @@ if (!process.env.MONGODB_URI || !process.env.JWT_SECRET || process.env.JWT_SECRE
 try {
   await mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 5000 });
   await Promise.all([User.init(), Job.init(), Application.init()]);
-  app.listen(process.env.PORT || 3001, "127.0.0.1", () => console.log(`API ready at http://127.0.0.1:${process.env.PORT || 3001}`));
+  const server = app.listen(process.env.PORT || 3001, "127.0.0.1", () => console.log(`API ready at http://127.0.0.1:${process.env.PORT || 3001}`));
+  server.on("error", async (error) => {
+    console.error(error.code === "EADDRINUSE" ? "API port is already in use. Stop the other API or change PORT and BACKEND_URL together." : `API could not start (${error.code || error.name}).`);
+    await mongoose.disconnect();
+    process.exitCode = 1;
+  });
 } catch (error) {
   console.error(`Cannot connect to MongoDB (${error.name}). Check MONGODB_URI and start your database.`);
   process.exit(1);
