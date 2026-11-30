@@ -80,6 +80,24 @@ export function JobForm({
   onSave: (body: object) => Promise<boolean>;
   onClose: () => void;
 }) {
+  const [title, setTitle] = useState(job?.title || "");
+  const [description, setDescription] = useState(job?.description || "");
+  const [drafting, setDrafting] = useState(false);
+  const [draftError, setDraftError] = useState("");
+  async function draftDescription() {
+    setDrafting(true);
+    setDraftError("");
+    try {
+      const result = await workspaceRequest<{ description: string }>(
+        "job-description-draft", "POST", { title }, AbortSignal.timeout(30000)
+      );
+      setDescription(result.description);
+    } catch (error) {
+      setDraftError(errorMessage(error));
+    } finally {
+      setDrafting(false);
+    }
+  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -91,8 +109,10 @@ export function JobForm({
     })) onClose();
   }
   return <Modal title={job ? "Edit Job" : "Create New Job"} onClose={onClose}><form className="workspace-form" onSubmit={submit}>
-      <Field title="Job Title"><input name="title" defaultValue={job?.title} maxLength={160} required /></Field>
-      <Field title="Description"><textarea name="description" defaultValue={job?.description} maxLength={5000} required /></Field>
+      <Field title="Job Title"><input name="title" value={title} onChange={event => setTitle(event.target.value)} readOnly={drafting} maxLength={160} required /></Field>
+      <Field title="Description"><textarea name="description" value={description} onChange={event => setDescription(event.target.value)} readOnly={drafting} maxLength={5000} required /></Field>
+      {!description && <button type="button" className="workspace-secondary" disabled={busy || drafting || !title.trim()} onClick={draftDescription}>{drafting ? "Drafting…" : "Draft description with Cohere"}</button>}
+      {draftError && <p role="alert" className="workspace-error">{draftError}</p>}
       <Field title="Required Skills (comma separated)"><input name="skills" defaultValue={job?.skillsRequired.join(", ")} placeholder="Node.js, React, MongoDB" /></Field>
       <Field title="Job Visibility"><select aria-label="Job Visibility" name="status" defaultValue={job?.status || "Open"}>
           <option value="Open">Open — mentors can apply</option>

@@ -2514,3 +2514,38 @@ a {
     font-size: 15px;
   }
 }
+
+.mentor-chat, .mentor-chat-link {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 15;
+}
+.mentor-chat { display: grid; justify-items: end; gap: .5rem; }
+.mentor-chat button, .mentor-chat-link {
+  background: #4943a7;
+  color: white;
+  padding: .7rem 1.1rem;
+  border: 0;
+  border-radius: 1.5rem;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+.mentor-chat button:disabled { opacity: .6; }
+.mentor-chat section {
+  display: grid;
+  gap: .75rem;
+  width: min(23rem, calc(100vw - 2rem));
+  padding: 1rem;
+  border: 1px solid #deddee;
+  border-radius: 1rem;
+  background: white;
+  color: #242438;
+  box-shadow: 0 .4rem 2rem #20184026;
+}
+.mentor-chat h2 { margin: 0; font-size: 1.15rem; }
+.mentor-chat [role="log"] { max-height: min(42dvh, 24rem); overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mentor-chat p { margin: .5rem 0; }
+.mentor-chat form { display: flex; gap: .4rem; }
+.mentor-chat input { min-width: 0; flex: 1; border: 1px solid #aaa; border-radius: .5rem; padding: .6rem; font: inherit; }

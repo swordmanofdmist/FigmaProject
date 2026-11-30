@@ -9,6 +9,13 @@ import Job from "../backend/models/Job.js";
 import Application from "../backend/models/Application.js";
 
 process.env.JWT_SECRET = "workspace-browser-test-secret-at-least-32-characters";
+process.env.COHERE_API_KEY = "test-only";
+const originalFetch = globalThis.fetch;
+globalThis.fetch = (url, options) => {
+  if (String(url) !== "https://api.cohere.com/v2/chat") return originalFetch(url, options);
+  const { messages } = JSON.parse(options.body);
+  return Response.json({ message: { content: [{ type: "text", text: "Received: " + messages.at(-1).content }] } });
+};
 const database = await memoryServer.MongoMemoryServer.create({ binary: { downloadDir: fileURLToPath(new URL("../backend/node_modules/.cache/mongodb-memory-server/", import.meta.url)) } });
 let stopServer, browser;
 const origin = process.env.TEST_APP_URL || "http://127.0.0.1:3100";
@@ -56,6 +63,11 @@ try {
     await capture(companyPage, `startup-${size}`);
     await mentorPage.goto(`${origin}/dashboard`);
     await mentorPage.getByRole("heading", { name: "Mentor Dashboard", exact: true }).waitFor();
+    await mentorPage.getByRole("button", { name: "Chat with Cohere" }).click();
+    await mentorPage.getByLabel("Chat message").fill("How do I apply?");
+    await mentorPage.getByRole("button", { name: "Send", exact: true }).click();
+    await mentorPage.getByRole("log").getByText("Received: How do I apply?", { exact: false }).last().waitFor();
+    await mentorPage.getByRole("button", { name: "Close chat" }).click();
     assert.equal(await mentorPage.getByRole("button", { name: /Create New Job/ }).count(), 0);
     assert.equal(await mentorPage.getByRole("button", { name: "Mentors", exact: true }).count(), 0);
     await capture(mentorPage, `mentor-${size}`);

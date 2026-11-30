@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import BrandMark from "../components/BrandMark";
+import Chat from "./Chat";
 import { authRequest, type Account } from "../lib/auth";
 import { loadWorkspace, personName, workspaceRequest, WorkspaceAuthError, type Application, type Job, type Person, type Workspace } from "../lib/workspace";
 import { ApplicationForm, JobForm, ProfileView } from "./forms";
@@ -360,6 +361,7 @@ export default function DashboardApp({
         <b>Logout</b>
       </button>
     </aside>
+    <Chat />
     <section className="dashboard-main">
       <header className="dashboard-topbar">
         <label className="dashboard-search">

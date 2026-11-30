@@ -12,6 +12,8 @@ Next.js frontend and a JavaScript Express/MongoDB backend. Mission 2 supplies re
 
 The Node server routes `/api/*` to Express and all other requests to Next.js on the same port. To use a different port, set `WEB_PORT` before starting the server. For production, run `npm run build` then `npm start` and put the server behind HTTPS.
 
+Development uses nodemon to restart the combined server when backend source or `backend/.env` changes. Next.js continues to handle frontend hot reloads. Only backend paths are watched by nodemon, so generated Next.js files cannot cause restart loops. After changing the startup command or installing dependencies, stop the old process once and run `npm run dev` again.
+
 The development script uses Turbopack. This workspace disables Console Ninja's automatic Next.js and Webpack integration in `.vscode/settings.json`. Its injected hooks were removed from the local Next.js installation. If Console Ninja is still active in an existing VS Code session, reload its window so the extension reads the workspace settings. Registration displays explicit validation errors. Use Show password to check your input; the password is preserved when moving between registration steps.
 
 ## Backend files
@@ -105,3 +107,25 @@ gh repo create mentor-token-mission2 --private --source . --push
 `.gitignore` excludes environment files, dependencies, database files and build output. Never commit `.env` or share the JWT secret. Repository creation requires a working GitHub login (`gh auth login`).
 
 References: [Mongoose validation](https://mongoosejs.com/docs/validation.html), [Express API](https://expressjs.com/en/5x/api.html).
+
+## Cohere chat and job descriptions
+
+1. Create an API key in the [Cohere dashboard](https://dashboard.cohere.com/api-keys).
+2. Add it to the existing `backend/.env` locally, preserving the database and JWT settings:
+
+   ```dotenv
+   COHERE_API_KEY=your-key-here
+   COHERE_MODEL=command-a-03-2025
+   ```
+
+   Do not put the key in a `NEXT_PUBLIC_` variable or paste it into chat. `backend/.env` is ignored by Git. The model is optional and must be available to your Cohere account.
+3. Start `npm run dev` from the root. Saving `backend/.env` restarts the development server; production requires a manual restart.
+4. Sign in, open **Chat with Cohere**, and ask, for example, "How do I find a mentor?" or "How does this project's backend work?" If the panel was already open while you added the key, click **Check again**.
+
+Chat checks authenticated `GET /api/chat/status` for configuration, then sends messages to `POST /api/chat`. Status reports only whether a key is present, not whether Cohere has accepted it. Invalid keys, model access, usage limits and timeouts produce specific messages when a request is sent. A "Route not found" response means an older server is still running; stop it and relaunch `npm run dev`.
+
+The server sends a curated guide from `backend/data/projectContext.js`, the signed-in role, and up to two recent exchanges to Cohere. This lets it explain the features and architecture without uploading the repository or private database records. It cannot inspect live jobs/accounts or perform actions. Keep the guide updated when the project changes. Conversations live in the current browser component and reset on refresh.
+
+In the startup dashboard, create a job, enter a title and choose **Draft description with Cohere** while the description is empty. Only the title and drafting instructions are sent to Cohere. Edit the returned text before saving the job. Chat and drafting share the same server-side key and use [Cohere's v2 Chat API](https://docs.cohere.com/reference/chat).
+
+Run `npm run test:api` to check provider error handling and authenticated chat/drafting routes using a mocked Cohere response. These tests never spend real Cohere credits. A real response can only be verified after a valid key has been configured.

@@ -240,6 +240,7 @@ export default function Home() {
       <Features />
       <Dashboard />
       <Footer />
+      <a className="mentor-chat-link" href="/dashboard#chat">Chat with Cohere</a>
     </main>
   );
 }

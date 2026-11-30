@@ -1,4 +1,6 @@
 import { Router } from "express";
+import { draftJobDescription } from "../controllers/jobDraft.js";
+import { chat, chatStatus } from "../controllers/chat.js";
 import { requireAuth, requireStartup } from "../middleware/auth.js";
 import * as workspace from "../controllers/workspaceController.js";
 import { loadRecord } from "../middleware/loadRecord.js";
@@ -7,6 +9,9 @@ import Job from "../models/Job.js";
 import Application from "../models/Application.js";
 const router = Router();
 router.use(requireAuth);
+router.get("/chat/status", chatStatus);
+router.post("/chat", chat);
+router.post("/job-description-draft", requireStartup, draftJobDescription);
 router.param("userId", loadRecord(User, "profile", "Account"));
 router.param("jobId", loadRecord(Job, "job", "Job"));
 router.param("applicationId", loadRecord(Application, "application", "Application"));

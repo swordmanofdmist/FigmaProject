@@ -1,0 +1,19 @@
+{
+  "watch": [
+    "server.mjs",
+    "backend/app.js",
+    "backend/config.js",
+    "backend/database.js",
+    "backend/cohere.js",
+    "backend/controllers",
+    "backend/routes",
+    "backend/middleware",
+    "backend/models",
+    "backend/data/projectContext.js",
+    "backend/.env"
+  ],
+  "ext": "js,mjs,json,env",
+  "ignore": ["**/node_modules/**", ".next/**", "backend/test/**"],
+  "delay": "500ms",
+  "signal": "SIGTERM"
+}
