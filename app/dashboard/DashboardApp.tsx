@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import BrandMark from "../components/BrandMark";
@@ -346,10 +345,10 @@ export default function DashboardApp({
   return <main className={`dashboard-shell workspace-${user.role} ${collapsed ? "sidebar-collapsed" : ""} ${mobileOpen ? "mobile-open" : ""}`}>
     <button className="mobile-sidebar-toggle" type="button" onClick={() => setMobileOpen(!mobileOpen)} aria-expanded={mobileOpen} aria-label="Toggle navigation menu"><svg viewBox="0 0 24 24" aria-hidden="true">{mobileOpen ? <path d="m6 6 12 12M6 18 18 6" /> : <path d="M5 6h14M5 12h14M5 18h14" />}</svg></button>
     <aside className="dashboard-sidebar">
-      <Link className="dashboard-brand" href="/" aria-label="Mentor Token home">
+      <div className="dashboard-brand">
         <BrandMark />
         <span>Mentor Token</span>
-      </Link>
+      </div>
       <span className="workspace-sidebar-role">{label(user.role)} workspace</span>
       <button className="sidebar-toggle" aria-label="Toggle sidebar" aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg></button>
       <nav className="dashboard-nav" aria-label={`${label(user.role)} dashboard navigation`}>{navigation.map(([key, name]) => <button key={key} className={view === key ? "active" : ""} onClick={() => showView(key)} aria-current={view === key ? "page" : undefined} title={name}>
@@ -373,8 +372,10 @@ export default function DashboardApp({
         </label>
         <div className="dashboard-company">
           <Avatar person={data?.profile || user} />
-          <span>{personName(data?.profile || user)}</span>
-          <b className="workspace-role-badge">{label(user.role)}</b>
+          {isStartup ? <span>{personName(data?.profile || user)}</span> : <div className="dashboard-profile-details">
+            <span className="dashboard-profile-name">{personName(data?.profile || user)}</span>
+            <span className="dashboard-profile-role">Mentor</span>
+          </div>}
         </div>
       </header>
       {notice && <p className="workspace-notice" role="status">{notice}</p>}

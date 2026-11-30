@@ -3,19 +3,19 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "node server.mjs",
     "dev:api": "npm --prefix backend run dev",
     "start:api": "npm --prefix backend start",
     "test:api": "npm --prefix backend test",
     "build": "next build",
-    "start": "next start",
+    "start": "node server.mjs --production",
     "seed": "npm --prefix backend run seed",
     "test": "node TestResults/auth-smoke.mjs",
     "test:workspace": "npm test -- --workspace",
     "lint": "eslint ."
   },
   "dependencies": {
-    "next": "latest",
+    "next": "^16.4.6",
     "react": "latest",
     "react-dom": "latest"
   },
@@ -24,7 +24,7 @@
     "@types/react": "latest",
     "@types/react-dom": "latest",
     "eslint": "latest",
-    "eslint-config-next": "latest",
+    "eslint-config-next": "^16.4.6",
     "playwright": "^1.64.0",
     "typescript": "latest"
   }

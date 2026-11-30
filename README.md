@@ -4,14 +4,13 @@ Next.js frontend and a JavaScript Express/MongoDB backend. Mission 2 supplies re
 
 ## Run locally
 
-**Both servers must be running:** `npm run dev` starts only the frontend. In a second terminal at the project root, run `npm run dev:api`. The API loads `backend/.env` regardless of the launch directory. Check <http://127.0.0.1:3001/api/health>: HTTP 200 means the API is connected to MongoDB; HTTP 503 means the database is unavailable. A connection refusal means the API is not running. Run backend tests from the root with `npm run test:api`.
+**One command starts the site and API:** run `npm run dev` from the project root. Both use <http://127.0.0.1:3000>. Check <http://127.0.0.1:3000/api/health> for database readiness. The API loads `backend/.env` regardless of the launch directory. Run backend tests from the root with `npm run test:api`.
 
 1. Start MongoDB. With Docker Desktop running, run `docker compose up -d` from this folder. The database is stored in a persistent Docker volume. You can also use a local MongoDB installation or MongoDB Atlas.
 2. In `backend`, run `npm install`. Copy `.env.example` to `.env` if it does not exist. Set `MONGODB_URI` to your database and `JWT_SECRET` to a random secret of at least 32 characters. Generate a secret with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
-3. In one terminal, run `npm run dev` from `backend`. The API listens on port 3001.
-4. In a second terminal, run `npm install` and `npm run dev` from this folder. Open <http://localhost:3000/register>, create an account, then log in.
+3. In this folder, run `npm install` and `npm run dev`. Open <http://127.0.0.1:3000/register>, create an account, then log in.
 
-The frontend proxies `/api/*` to `http://127.0.0.1:3001`, so no CORS setup is needed. To use another API address, copy the root `.env.example` to `.env.local`, change `BACKEND_URL`, and restart Next.js. Serve the frontend over HTTPS in production and run the backend alongside it or behind a private reverse proxy.
+The Node server routes `/api/*` to Express and all other requests to Next.js on the same port. To use a different port, set `WEB_PORT` before starting the server. For production, run `npm run build` then `npm start` and put the server behind HTTPS.
 
 The development script uses Turbopack. This workspace disables Console Ninja's automatic Next.js and Webpack integration in `.vscode/settings.json`. Its injected hooks were removed from the local Next.js installation. If Console Ninja is still active in an existing VS Code session, reload its window so the extension reads the workspace settings. Registration displays explicit validation errors. Use Show password to check your input; the password is preserved when moving between registration steps.
 
@@ -79,7 +78,7 @@ Protected endpoints accept the HttpOnly session cookie or `Authorization: Bearer
 
 ## Postman walkthrough
 
-Import `backend/postman/mission3.postman_collection.json`. Set its `baseUrl` collection variable to `http://127.0.0.1:3001` (or `http://localhost:3000` through Next.js). Start the API and MongoDB, then run the folders in order. The first request creates a fresh `runId`; all token and ID variables are captured automatically.
+Import `backend/postman/mission3.postman_collection.json`. Set its `baseUrl` collection variable to `http://127.0.0.1:3000`. Start the app and MongoDB, then run the folders in order. The first request creates a fresh `runId`; all token and ID variables are captured automatically.
 
 Folders 1–4 create two startups, two mentors, two jobs, a mentor application and a company offer, then demonstrate profile updates, acceptance and saved progress. Stop there to inspect the records in MongoDB or log in with `startup-one+<runId>@example.com` / `mentor-one+<runId>@example.com` and password `Launch123!`. The `runId` is shown in the collection variables. Folder 5 demonstrates application/job deletion. Folder 6 deletes only the four demo accounts created by that run. Running the entire collection performs the walkthrough and cleanup automatically.
 
@@ -87,9 +86,9 @@ Folders 1–4 create two startups, two mentors, two jobs, a mentor application a
 
 - From this folder: `npm run build` and `npm run lint`.
 - From `backend`: `npm test`. Isolated real MongoDB tests cover authentication, profile/job/application CRUD, both application directions, role and ownership restrictions, private direct offers, duplicate prevention, status transitions, relationship arrays, deletion cleanup and the Postman request sequence. The test database is removed afterward. The first run downloads the MongoDB test binary.
-- With the frontend running on port 3000 and port 3001 free: run `npm test` from this folder (requires Microsoft Edge). It starts temporary test APIs/databases and verifies registration/login/logout, distinct dashboards, job creation/edit/delete, mentor applications, message edits, acceptance, saved progress, direct offers and profile persistence on desktop and mobile. Screenshots are saved in `TestResults/mission3-*.png`; all test database records are removed afterward. `npm test -- --auth-only` runs only authentication checks; `npm run test:workspace` runs only workspace checks.
-- For a separate browser-test instance, `TEST_APP_URL` and `TEST_API_PORT` override those default test addresses. The separate frontend must forward `/api/*` and configure `BACKEND_URL` to the same test API port. This allows testing alongside the normal application.
-- With both the frontend and backend running: `npm test -- --live` checks the configured MongoDB database and the real HTTP endpoints. It creates or reuses the startup test account `testuser@example.com` (username `semos-test`, password `Launch123!`) and keeps it in your database so you can log in manually. This checks public pages, password hashing, duplicate accounts, invalid login, JWTs, dashboard access, refresh and logout without launching a browser.
+- After `npm run build`, run `npm test` from this folder (requires Microsoft Edge). It starts a combined server on port 3100 with a temporary database and verifies registration/login/logout, distinct dashboards, job creation/edit/delete, mentor applications, message edits, acceptance, saved progress, direct offers and profile persistence on desktop and mobile. Screenshots are saved in `TestResults/mission3-*.png`; all test database records are removed afterward. `npm test -- --auth-only` runs only authentication checks; `npm run test:workspace` runs only workspace checks.
+- Set `TEST_APP_URL` to use a different local address for the browser-test server.
+- With the app running: `npm test -- --live` checks the configured MongoDB database and the real HTTP endpoints. It creates or reuses the startup test account `testuser@example.com` (username `semos-test`, password `Launch123!`) and keeps it in your database so you can log in manually. This checks public pages, password hashing, duplicate accounts, invalid login, JWTs, dashboard access, refresh and logout without launching a browser.
 - With the frontend running: `node TestResults/smoke.mjs --registration` checks registration in desktop and mobile browsers using simulated API responses, including validation, password preservation and retrying a failed request. Add `--live` with the real backend running to also register or reuse `registration-check@example.com` (username `registration-check`, password `Launch456!`) in the configured database, verify the password hash and log in through the browser. That test account is retained.
 
 ## Private GitHub repository

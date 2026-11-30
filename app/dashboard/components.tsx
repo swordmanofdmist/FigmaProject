@@ -1,4 +1,5 @@
 import { ReactNode, useEffect, useRef } from "react";
+import Image from "next/image";
 import { personName, type Application, type Person } from "../lib/workspace";
 export type View = "dashboard" | "jobs" | "mentors" | "applications" | "profile";
 export type Mutate = (path: string, method: string, body?: object, message?: string) => Promise<boolean>;
@@ -32,6 +33,16 @@ export function Avatar({
 }: {
   person: Person;
 }) {
+  if (person.role === "startup") {
+    return <span className="workspace-avatar workspace-startup-avatar" aria-hidden="true">
+      <Image src="/assets/startup-avatar.png" alt="" width={100} height={100} sizes="100px" />
+    </span>;
+  }
+  if (person.username === "demo-mentor") {
+    return <span className="workspace-avatar workspace-portrait-avatar" aria-hidden="true">
+      <Image src="/assets/maya-matt.png" alt="" width={100} height={100} sizes="100px" />
+    </span>;
+  }
   return <span className="workspace-avatar" aria-hidden="true">{personName(person).split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase()}</span>;
 }
 

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default async function DashboardPage() {
   const token = (await cookies()).get("mentor_token")?.value;
   if (!token) redirect("/login");
-  const response = await fetch(`${process.env.BACKEND_URL || "http://127.0.0.1:3001"}/api/auth/me`, {
+  const response = await fetch(`${process.env.BACKEND_URL || "http://127.0.0.1:3000"}/api/auth/me`, {
     headers: { Authorization: `Bearer ${token}` },
     cache: "no-store",
     signal: AbortSignal.timeout(5000),

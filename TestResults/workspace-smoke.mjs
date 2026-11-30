@@ -3,15 +3,15 @@ import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import mongoose from "../backend/node_modules/mongoose/index.js";
 import memoryServer from "../backend/node_modules/mongodb-memory-server/index.js";
-import app from "../backend/app.js";
+import { startCombinedServer } from "../server.mjs";
 import User from "../backend/models/User.js";
 import Job from "../backend/models/Job.js";
 import Application from "../backend/models/Application.js";
 
 process.env.JWT_SECRET = "workspace-browser-test-secret-at-least-32-characters";
 const database = await memoryServer.MongoMemoryServer.create({ binary: { downloadDir: fileURLToPath(new URL("../backend/node_modules/.cache/mongodb-memory-server/", import.meta.url)) } });
-let api, browser;
-const origin = process.env.TEST_APP_URL || "http://127.0.0.1:3000";
+let stopServer, browser;
+const origin = process.env.TEST_APP_URL || "http://127.0.0.1:3100";
 const errors = [];
 const pages = [];
 async function nav(page, name, mobile) {
@@ -38,8 +38,7 @@ async function createAccount(name, role, context) {
 try {
   await mongoose.connect(database.getUri());
   await Promise.all([User.init(), Job.init(), Application.init()]);
-  api = app.listen(Number(process.env.TEST_API_PORT || 3001), "127.0.0.1");
-  await new Promise((resolve, reject) => { api.once("listening", resolve); api.once("error", reject); });
+  stopServer = await startCombinedServer({ port: Number(new URL(origin).port), hostname: new URL(origin).hostname, dev: false, connect: false });
   browser = await chromium.launch({ channel: "msedge", headless: true });
   for (const [size, width, height] of [["desktop", 1440, 1000], ["mobile", 390, 844]]) {
     const mobile = width < 900;
@@ -158,6 +157,7 @@ try {
   }
   assert.deepEqual(errors, []);
 } catch (error) {
+  process.exitCode = 1;
   for (const [index, page] of pages.entries()) if (!page.isClosed()) {
     await page.screenshot({ path: `TestResults/mission3-failure-${index}.png`, fullPage: true });
     console.log(`Failure page ${index}:`, await page.locator("body").innerText());
@@ -165,7 +165,7 @@ try {
   throw error;
 } finally {
   await browser?.close();
-  if (api) await new Promise((resolve) => api.close(resolve));
+  await stopServer?.();
   await mongoose.disconnect();
   await database.stop();
 }
