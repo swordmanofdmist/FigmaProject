@@ -1,0 +1,55 @@
+.startup-overview { display: grid; grid-template-columns: minmax(0, .83fr) minmax(0, 1fr); gap: 32px; margin-top: 42px; color: #4d5e76; }
+.startup-overview h2 { margin: 0 0 4px 8px; font-size: 22px; font-weight: 500; line-height: 1.5; }
+.startup-assigned { min-width: 0; }
+.startup-assigned .job-filters { margin: 10px 0 14px 6px; width: fit-content; gap: 16px; }
+.startup-assigned .job-filters button { text-transform: capitalize; }
+.startup-assigned-list { display: grid; gap: 6px; }
+.startup-assigned-list article { display: grid; grid-template-columns: minmax(0, 1fr) 126px; align-items: center; gap: 14px; min-height: 54px; background: white; padding: 10px 16px; border-bottom: 1px solid #e8e7f6; }
+.startup-assigned-list article > span { font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.startup-assigned-list .workspace-progress { min-width: 0; display: block; }
+.startup-assigned-list .workspace-progress select { display: block; width: 100%; min-width: 0; height: 30px; min-height: 30px; border: 0; border-radius: 20px; padding: 4px 8px; appearance: none; text-align: center; text-transform: uppercase; font: inherit; font-size: 10px; cursor: pointer; background: #eceaff; color: #7770ff; }
+.startup-assigned-list [data-status="done"] select { background: #e9f5e9; color: #28ac39; }
+.startup-assigned-list [data-status="rejected"] select { background: #fff0f5; color: #fa3a85; }
+.startup-assigned-list select option { background: white; color: #4d5e76; }
+.startup-assigned-list select:disabled { cursor: wait; opacity: .6; }
+.startup-create-job { margin-top: 18px; border: 0; padding: 6px 8px; background: transparent; color: var(--purple); font: inherit; font-size: 13px; cursor: pointer; }
+.startup-mentor-ranking { overflow: hidden; background: white; border-radius: 18px; }
+.startup-mentor-ranking > button { display: grid; grid-template-columns: 56px minmax(0, 1fr) 112px 26px; gap: 16px; align-items: center; width: 100%; min-height: 116px; padding: 22px 28px; border: 0; background: white; color: #89869b; font: inherit; text-align: left; cursor: pointer; transition: background 180ms ease; }
+.startup-mentor-ranking > button + button { border-top: 1px solid #f5f4f9; }
+.startup-mentor-ranking > button:hover, .startup-mentor-ranking > button:focus-visible { background: #f8f7fc; }
+.startup-mentor-ranking .workspace-avatar { width: 48px; height: 48px; border-radius: 50%; box-shadow: 0 0 0 6px #fafafa; }
+.startup-mentor-ranking > button:hover .workspace-avatar, .startup-mentor-ranking > button:focus-visible .workspace-avatar { box-shadow: 0 0 0 6px #8274ff; }
+.startup-ranking-name { font-size: 14px; overflow-wrap: anywhere; }
+.startup-ranking-score { display: grid; text-align: center; gap: 4px; }
+.startup-ranking-score strong { color: var(--purple); font-size: 20px; font-weight: 500; }
+.startup-ranking-score small { font-size: 10px; color: #b6b5c7; }
+.startup-ranking-arrow { width: 24px; height: 24px; fill: none; stroke: #cbc5dd; stroke-width: 2; }
+.startup-mentor-ranking > button:hover .startup-ranking-arrow { stroke: var(--purple); }
+.startup-statistics { margin-top: 26px; }
+.startup-statistics h2 { font-size: 15px; margin: 0 0 26px 2px; }
+.startup-chart-card { border-radius: 26px; background: white; padding: 24px; }
+.startup-chart-card h3 { margin: 0 0 20px; font-size: 17px; font-weight: 400; letter-spacing: .6px; }
+.startup-chart-card p { color: #a8b2c4; font-size: 14px; margin: 0; }
+.startup-activity-chart { display: block; width: 100%; height: auto; margin-top: 20px; }
+.startup-activity-chart line { stroke: #eeedff; }
+.startup-activity-chart text { font-family: inherit; font-size: 10px; fill: #c1bcd8; }
+.startup-activity-chart path { fill: none; stroke: var(--purple); stroke-width: 2.5; stroke-linecap: round; }
+.dashboard-shell.startup-dashboard-view .dashboard-company { flex-basis: 230px; gap: 16px; }
+.dashboard-shell.startup-dashboard-view .dashboard-company .workspace-avatar { width: 60px; height: 60px; }
+.dashboard-shell.startup-dashboard-view .dashboard-company > span:not(.workspace-avatar) { font-size: 16px; max-width: 160px; }
+.dashboard-shell.startup-dashboard-view .dashboard-search { height: 60px; max-width: 490px; }
+.dashboard-shell.startup-dashboard-view .dashboard-search input { font-size: 14px; }
+@media (max-width: 1200px) {
+  .startup-overview { gap: 22px; }
+  .startup-overview h2 { font-size: 19px; }
+  .startup-mentor-ranking > button { grid-template-columns: 40px minmax(0, 1fr) 75px 18px; gap: 10px; padding: 20px 18px; min-height: 100px; }
+  .startup-mentor-ranking .workspace-avatar { width: 36px; height: 36px; }
+  .startup-ranking-name { font-size: 12px; }
+  .startup-assigned-list article { grid-template-columns: minmax(0, 1fr) 100px; padding-inline: 12px; gap: 10px; }
+  .startup-statistics h2 { font-size: 14px; }
+}
+@media (max-width: 760px) {
+  .startup-overview { grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 30px; }
+  .startup-mentor-ranking > button { grid-template-columns: 44px minmax(0, 1fr) 80px 20px; }
+  .startup-chart-card { padding: 20px; }
+}

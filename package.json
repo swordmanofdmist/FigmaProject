@@ -10,6 +10,7 @@
     "build": "next build",
     "start": "node server.mjs --production",
     "seed": "npm --prefix backend run seed",
+    "seed:jobs": "node backend/seedJobs.js",
     "test": "node TestResults/auth-smoke.mjs",
     "test:workspace": "npm test -- --workspace",
     "lint": "eslint ."

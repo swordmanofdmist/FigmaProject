@@ -1,7 +1,7 @@
 import { ReactNode, useEffect, useRef } from "react";
 import Image from "next/image";
 import { personName, type Application, type Person } from "../lib/workspace";
-export type View = "dashboard" | "jobs" | "mentors" | "applications" | "profile";
+export type View = "dashboard" | "stats" | "jobs" | "mentors" | "applications" | "profile";
 export type Mutate = (path: string, method: string, body?: object, message?: string) => Promise<boolean>;
 export const errorMessage = (error: unknown) => error instanceof Error ? error.message : "Cannot reach the service. Please try again.";
 export const label = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
@@ -14,7 +14,7 @@ export function NavIcon({
 }: {
   type: View;
 }) {
-  return <svg viewBox="0 0 32 32" aria-hidden="true">{type === "dashboard" ? <>
+  return <svg viewBox="0 0 32 32" aria-hidden="true">{type === "stats" ? <><rect x="5" y="4" width="22" height="24" rx="2" /><path d="M11 22V11h4v11M20 10v7h3v-7" /></> : type === "dashboard" ? <>
       <rect x="4" y="4" width="9" height="9" rx="2" />
       <rect x="19" y="4" width="9" height="9" rx="2" />
       <rect x="4" y="19" width="9" height="9" rx="2" />

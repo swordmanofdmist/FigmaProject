@@ -18,6 +18,8 @@ The development script uses Turbopack. This workspace disables Console Ninja's a
 
 ## Backend files
 
+To add the 2026 job activity history to existing demo accounts, run `npm run seed:jobs` (or preview with `npm run seed:jobs -- --dry-run`). It adds 261 jobs plus related applications and offers dated January–November 2026, using the three existing demo startups and six existing demo mentors. It creates no accounts and stops before writing if a required account is missing. Repeated runs preserve edits and skip existing records. The original `npm run seed` command is separate and can create demo accounts.
+
 - `server.js`: loads configuration, connects MongoDB, starts the API.
 - `app.js`: Express setup and error responses.
 - `models/User.js`: the MongoDB user schema.

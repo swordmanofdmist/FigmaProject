@@ -1,9 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import BrandMark from "../components/BrandMark";
 import Chat from "./Chat";
+import MentorStats from "./MentorStats";
+import StartupDashboard from "./StartupDashboard";
 import { authRequest, type Account } from "../lib/auth";
 import { loadWorkspace, personName, workspaceRequest, WorkspaceAuthError, type Application, type Job, type Person, type Workspace } from "../lib/workspace";
 import { ApplicationForm, JobForm, ProfileView } from "./forms";
@@ -261,8 +263,11 @@ export default function DashboardApp({
   user: Account;
 }) {
   const router = useRouter();
-  const [view, setView] = useState<View>("dashboard");
-  const [search, setSearch] = useState("");
+  const searchParams = useSearchParams();
+  const requestedView = searchParams.get("view");
+  const allowedViews: View[] = ["dashboard", "jobs", "applications", "profile", user.role === "startup" ? "mentors" : "stats"];
+  const view: View = allowedViews.includes(requestedView as View) ? requestedView as View : "dashboard";
+  const search = searchParams.get("q") || "";
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [data, setData] = useState<Workspace | null>(null);
@@ -270,6 +275,16 @@ export default function DashboardApp({
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [editor, setEditor] = useState<Editor | null>(null);
+  useEffect(() => {
+    function restoreView() {
+      setEditor(null);
+      setNotice("");
+      setError("");
+      setMobileOpen(false);
+    }
+    window.addEventListener("popstate", restoreView);
+    return () => window.removeEventListener("popstate", restoreView);
+  }, []);
   function openEditor(value: Editor) {
     setError("");
     setEditor(value);
@@ -319,10 +334,26 @@ export default function DashboardApp({
       setBusy(false);
     }
   };
-  function showView(next: View) {
-    setView(next);
-    setSearch("");
+  function setSearch(value: string) {
+    const url = new URL(window.location.href);
+    if (value) url.searchParams.set("q", value);
+    else url.searchParams.delete("q");
+    // Typing updates this screen without adding one history entry per keystroke.
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+  }
+  function showView(next: View, nextSearch = "") {
+    const url = new URL(window.location.href);
+    if (next === "dashboard") url.searchParams.delete("view");
+    else url.searchParams.set("view", next);
+    if (nextSearch) url.searchParams.set("q", nextSearch);
+    else url.searchParams.delete("q");
+    const destination = `${url.pathname}${url.search}${url.hash}`;
+    if (destination !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
+      window.history.pushState(null, "", destination);
+    }
+    setEditor(null);
     setNotice("");
+    setError("");
     setMobileOpen(false);
   }
   async function logout() {
@@ -335,15 +366,16 @@ export default function DashboardApp({
     }
   }
   const isStartup = user.role === "startup";
-  const navigation: [View, string][] = [["dashboard", "Dashboard"], ["jobs", isStartup ? "Your Jobs" : "Open Jobs"], ...(isStartup ? [["mentors", "Mentors"] as [View, string]] : []), ["applications", isStartup ? "Applications" : "My Applications"], ["profile", "My Profile"]];
+  const navigation: [View, string][] = [["dashboard", "Dashboard"], ...(!isStartup ? [["stats", "My Stats"] as [View, string]] : []), ["jobs", isStartup ? "Your Jobs" : "Open Jobs"], ...(isStartup ? [["mentors", "Mentors"] as [View, string]] : []), ["applications", isStartup ? "Applications" : "My Applications"], ["profile", "My Profile"]];
   const placeholders: Record<View, string> = {
+    stats: "Search…",
     dashboard: "Search assigned jobs…",
     jobs: "Search jobs, startups, skills…",
     mentors: "Search mentors, skills…",
     applications: "Search applications & offers…",
     profile: "Search…"
   };
-  return <main className={`dashboard-shell workspace-${user.role} ${collapsed ? "sidebar-collapsed" : ""} ${mobileOpen ? "mobile-open" : ""}`}>
+  return <main className={`dashboard-shell workspace-${user.role} ${isStartup && view === "dashboard" ? "startup-dashboard-view" : ""} ${view === "stats" ? "workspace-stats-view" : ""} ${collapsed ? "sidebar-collapsed" : ""} ${mobileOpen ? "mobile-open" : ""}`}>
     <button className="mobile-sidebar-toggle" type="button" onClick={() => setMobileOpen(!mobileOpen)} aria-expanded={mobileOpen} aria-label="Toggle navigation menu"><svg viewBox="0 0 24 24" aria-hidden="true">{mobileOpen ? <path d="m6 6 12 12M6 18 18 6" /> : <path d="M5 6h14M5 12h14M5 18h14" />}</svg></button>
     <aside className="dashboard-sidebar">
       <div className="dashboard-brand">
@@ -370,7 +402,7 @@ export default function DashboardApp({
             <circle cx="14" cy="14" r="9" />
             <path d="m21 21 7 7" />
           </svg>
-          <input disabled={view === "profile"} value={search} onChange={event => setSearch(event.target.value)} placeholder={placeholders[view]} />
+          <input disabled={view === "profile" || view === "stats"} value={search} onChange={event => setSearch(event.target.value)} placeholder={isStartup && view === "dashboard" ? "Search mentor or job…" : placeholders[view]} />
         </label>
         <div className="dashboard-company">
           <Avatar person={data?.profile || user} />
@@ -387,7 +419,11 @@ export default function DashboardApp({
       </div>}
       {!data && !error && <p className="workspace-loading" role="status">Loading your {user.role} workspace…</p>}
       {data && <>
-        {view === "dashboard" && <DashboardOverview data={data} user={user} search={search} busy={busy} onMutate={mutate} onCreate={() => openEditor({
+        {view === "stats" && !isStartup && <MentorStats data={data} onEdit={() => showView("profile")} />}
+        {view === "dashboard" && isStartup && <StartupDashboard data={data} search={search} busy={busy} onMutate={mutate} onCreate={() => openEditor({ type: "job" })} onMentor={mentor => {
+          showView("mentors", personName(mentor));
+        }} />}
+        {view === "dashboard" && !isStartup && <DashboardOverview data={data} user={user} search={search} busy={busy} onMutate={mutate} onCreate={() => openEditor({
           type: "job"
         })} onView={showView} />}
         {view === "jobs" && <JobsView data={data} user={user} search={search} busy={busy} onCreate={() => openEditor({

@@ -23,6 +23,7 @@ export type Job = {
 };
 export type Application = {
   _id: string;
+  createdAt: string;
   jobId: Job | null;
   mentorId: Person | null;
   companyId: Person | null;

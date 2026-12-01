@@ -7,7 +7,8 @@ To find a mentor, a startup opens Mentors, searches profiles/skills, and can off
 To post a job, open Your Jobs > Create New Job, enter Job Title, Description and Required Skills, choose Open or Direct, then Save Job.
 Draft description with Cohere is available after entering a title while the description is empty. Review the draft before saving.
 Open jobs are discoverable by mentors. Direct jobs are private to the startup and invited mentors.
-Mentor navigation: Dashboard, Open Jobs, My Applications, My Profile.
+Mentor navigation: Dashboard, My Stats, Open Jobs, My Applications, My Profile.
+My Stats shows the mentor's profile, skills and About text, a chart of applications submitted in the last 12 months, and totals for visible jobs, assigned jobs, submitted applications and finished jobs. The edit button opens My Profile.
 To apply, a mentor opens Open Jobs, finds a job, selects Apply for Job, optionally adds a message, then Send Application.
 Startups review incoming applications; mentors respond to incoming job offers. Participants can accept or reject as allowed by their role.
 Accepted work appears in Assigned Jobs; participants can update progress to in progress, done or rejected.

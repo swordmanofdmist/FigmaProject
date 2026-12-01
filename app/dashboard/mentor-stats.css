@@ -1,0 +1,58 @@
+.mentor-stats { margin-top: 60px; color: #4e6077; }
+.mentor-stats h1, .mentor-stats h2 { font-size: 23px; font-weight: 500; line-height: 1.5; }
+.mentor-stats h1 { margin: 0 0 30px 10px; }
+.mentor-stats-profile-grid { display: grid; grid-template-columns: minmax(210px, 0.3fr) minmax(0, 1fr); gap: 14px; }
+.mentor-stats-identity, .mentor-stats-about, .mentor-stats-chart-card { background: #fff; border-radius: 24px; }
+.mentor-stats-identity { padding: 28px 28px 30px; display: flex; align-items: center; flex-direction: column; min-width: 0; }
+.mentor-stats-identity .workspace-avatar { width: 100px; height: 100px; border-radius: 50%; overflow: hidden; margin-bottom: 18px; }
+.mentor-stats-identity h2 { margin: 0; font-size: 24px; text-align: center; overflow-wrap: anywhere; }
+.mentor-stats-profession { color: var(--purple); margin: 0 0 16px; font-size: 15px; }
+.mentor-stats-contact { display: grid; gap: 7px; font-size: 12px; max-width: 100%; color: #637993; }
+.mentor-stats-contact a { display: flex; align-items: center; gap: 7px; overflow-wrap: anywhere; }
+.mentor-stats svg:not(.mentor-stats-chart) { width: 20px; height: 20px; fill: none; stroke: var(--purple); stroke-width: 1.5; flex-shrink: 0; }
+.mentor-stats-contact svg { width: 15px !important; height: 15px !important; }
+.mentor-stats-about { padding: 24px 36px 30px; min-width: 0; }
+.mentor-stats-about header { display: flex; justify-content: space-between; align-items: center; }
+.mentor-stats-about header h2 { font-size: 17px; color: var(--purple); margin: 0; font-weight: 400; }
+.mentor-stats-about button { display: grid; place-items: center; width: 36px; height: 36px; background: none; border: 0; border-radius: 8px; cursor: pointer; }
+.mentor-stats-about button:hover { background: #efeeff; }
+.mentor-stats-skills { font-size: 15px; color: #25272c; margin: 18px 0 14px; overflow-wrap: anywhere; }
+.mentor-stats-bio { margin: 0; color: #637993; font-size: 13px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mentor-stats-bottom-grid { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(220px, 1fr); gap: 7%; margin-top: 42px; padding-right: 7%; }
+.mentor-stats-bottom-grid h2 { margin: 0 0 26px 8px; }
+.mentor-stats-chart-card { padding: 24px; }
+.mentor-stats-chart-card h3 { margin: 0 0 20px; font-weight: 400; font-size: 16px; letter-spacing: 1px; text-transform: uppercase; }
+.mentor-stats-chart-card > p { color: #a5b1c3; font-size: 14px; margin: 0 0 12px; }
+.mentor-stats-chart { display: block; width: 100%; height: auto; margin-top: 20px; overflow: visible; }
+.mentor-stats-chart text { font-family: inherit; font-size: 10px; fill: #b8b6d4; }
+.mentor-stats-gridline { stroke: #eeedff; stroke-width: 1; }
+.mentor-stats-curve { fill: none; stroke: var(--purple); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.mentor-stats-options { display: grid; gap: 18px; }
+.mentor-stats-options button { display: grid; width: 100%; min-width: 0; background: white; color: inherit; border: 0; border-radius: 12px; padding: 10px 22px; font: inherit; text-align: left; cursor: pointer; transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease; }
+.mentor-stats-options button span { font-size: 14px; color: #7c879a; }
+.mentor-stats-options button strong { font-size: 22px; line-height: 1.3; font-weight: 500; }
+.mentor-stats-options button:hover { box-shadow: 0 0 0 2px #dcd9ff; }
+.mentor-stats-options button:focus-visible { outline: 2px solid var(--purple); outline-offset: 4px; }
+.mentor-stats-options button[aria-pressed="true"] { background: var(--purple); color: white; }
+.mentor-stats-options button[aria-pressed="true"] span { color: white; }
+.dashboard-shell.workspace-stats-view .dashboard-company .workspace-avatar { width: 60px; height: 60px; }
+.dashboard-shell.workspace-stats-view .dashboard-company { flex-basis: 230px; gap: 14px; }
+.dashboard-shell.workspace-stats-view .dashboard-profile-name { font-size: 18px; }
+.dashboard-shell.workspace-stats-view .dashboard-profile-role { font-size: 15px; }
+.dashboard-shell.workspace-stats-view .dashboard-search { height: 60px; }
+@media (max-width: 1200px) {
+  .mentor-stats-profile-grid { grid-template-columns: minmax(190px, .4fr) minmax(0, 1fr); }
+  .mentor-stats-bottom-grid { padding-right: 0; gap: 24px; grid-template-columns: minmax(0, 1.7fr) minmax(190px, 1fr); }
+  .mentor-stats-about { padding: 22px; }
+  .mentor-stats-identity { padding-inline: 18px; }
+  .mentor-stats h1, .mentor-stats h2 { font-size: 20px; }
+}
+@media (max-width: 650px) {
+  .mentor-stats { margin-top: 32px; }
+  .mentor-stats-profile-grid, .mentor-stats-bottom-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .mentor-stats-bottom-grid { margin-top: 28px; }
+  .mentor-stats-bottom-grid h2 { margin-bottom: 16px; }
+  .mentor-stats-options { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .mentor-stats-options button { padding: 14px; }
+  .mentor-stats-chart-card { padding: 20px; }
+}
