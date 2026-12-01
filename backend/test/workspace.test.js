@@ -2,6 +2,8 @@ import { before, after, test } from "node:test";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
+import sharp from "sharp";
+import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { MongoMemoryServer } from "mongodb-memory-server";
@@ -106,6 +108,59 @@ test("only the account owner can update profile fields; role and references cann
   assert.equal(user.role, "mentor"); assert.equal(user.name, "Updated Mentor"); assert.deepEqual(user.skills, ["JavaScript"]); assert.deepEqual(user.acceptedJobs, []);
   await request(`/users/${accounts.mentor.id}`, accounts.startup, "PATCH", { name: "Impersonated" }, 403);
   await request(`/users/${accounts.mentor.id}`, accounts.mentor, "PATCH", { skills: [{ $ne: null }] }, 400);
+});
+
+test("both roles can upload persistent pictures; images are normalized and protected from invalid or unauthorized changes", async () => {
+  const picture = await sharp(randomBytes(256 * 160 * 3), { raw: { width: 256, height: 160, channels: 3 } }).png().withMetadata().toBuffer();
+  assert.ok(picture.length > 16384, "Picture uploads must bypass the small JSON body limit");
+  const upload = (actor, id, bytes = picture, type = "image/png") => fetch(`${baseUrl}/users/${id}/picture`, {
+    method: "PUT", headers: { ...(actor ? { Authorization: `Bearer ${actor.token}` } : {}), "Content-Type": type }, body: bytes,
+  });
+  assert.equal((await upload(null, accounts.mentor.id)).status, 401);
+  assert.equal((await fetch(`${baseUrl}/users/${accounts.mentor.id}/picture`)).status, 401);
+  assert.equal((await upload(accounts.startup, accounts.mentor.id)).status, 403);
+  assert.equal((await upload(accounts.mentor, "invalid")).status, 400);
+  await request(`/users/${accounts.mentor.id}/picture`, accounts.mentor, "GET", undefined, 404);
+  for (const actor of [accounts.startup, accounts.mentor]) {
+    const before = await User.findById(actor.id).select("+password").lean();
+    const response = await upload(actor, actor.id);
+    assert.equal(response.status, 200);
+    const { pictureVersion } = await response.json();
+    assert.ok(pictureVersion);
+    const { user } = await request(`/users/${actor.id}`, actor);
+    assert.equal(user.pictureVersion, pictureVersion);
+    assert.equal(user.picture, undefined);
+    const publicUsers = (await request(`/users?role=${actor.role}`, accounts.otherstartup)).users;
+    assert.equal(publicUsers.find(user => user.id === actor.id).pictureVersion, pictureVersion);
+    assert.ok(publicUsers.every(user => !user.picture && !user.password));
+    const download = await fetch(`${baseUrl}/users/${actor.id}/picture`, { headers: { Authorization: `Bearer ${accounts.othermentor.token}` } });
+    assert.equal(download.status, 200);
+    assert.equal(download.headers.get("content-type"), "image/webp");
+    assert.equal(download.headers.get("x-content-type-options"), "nosniff");
+    const image = await sharp(Buffer.from(await download.arrayBuffer())).metadata();
+    assert.equal(image.width, 512);
+    assert.equal(image.height, 512);
+    assert.equal(image.exif, undefined);
+    for (const [bytes, type] of [[Buffer.from("broken image"), "image/jpeg"], [Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>'), "image/png"], [picture, "text/plain"], [Buffer.alloc(0), "image/png"]]) {
+      assert.equal((await upload(actor, actor.id, bytes, type)).status, 400);
+    }
+    assert.equal((await upload(actor, actor.id, Buffer.alloc(5 * 1024 * 1024 + 1))).status, 413);
+    assert.equal((await User.findById(actor.id)).pictureVersion, pictureVersion);
+    await request(`/users/${actor.id}`, actor, "PATCH", { picture: "forged", pictureVersion: "forged" });
+    const saved = await User.findById(actor.id).select("+password +picture");
+    assert.equal(saved.pictureVersion, pictureVersion);
+    assert.equal(saved.password, before.password);
+    assert.equal(saved.name, before.name);
+    const replacement = await sharp({ create: { width: 20, height: 40, channels: 3, background: "#655cff" } }).jpeg().toBuffer();
+    const updated = await upload(actor, actor.id, replacement, "image/jpeg");
+    assert.equal(updated.status, 200);
+    assert.notEqual((await updated.json()).pictureVersion, pictureVersion);
+  }
+  const work = await job();
+  assert.ok(work.companyId.pictureVersion, "Job cards receive the startup picture version");
+  const application = await apply(work);
+  assert.ok(application.mentorId.pictureVersion, "Mentor cards receive the mentor picture version");
+  assert.equal(application.mentorId.picture, undefined);
 });
 
 test("job creation is startup-only and maintains jobsPosted using the authenticated company", async () => {

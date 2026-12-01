@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import BrandMark from "./components/BrandMark";
+import Chat from "./dashboard/Chat";
 
 type IconName = "rocket" | "chart" | "trophy" | "library";
 
@@ -240,7 +241,7 @@ export default function Home() {
       <Features />
       <Dashboard />
       <Footer />
-      <a className="mentor-chat-link" href="/dashboard#chat">Chat with Cohere</a>
+      <Chat publicAccess />
     </main>
   );
 }

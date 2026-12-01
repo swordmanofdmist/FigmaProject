@@ -9,8 +9,8 @@ export type Account = {
 export async function authRequest(path: string, body: object = {}) {
   const response = await fetch(`/api/auth/${path}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+    headers: body instanceof FormData ? undefined : { "Content-Type": "application/json" },
+    body: body instanceof FormData ? body : JSON.stringify(body),
     signal: AbortSignal.timeout(15000),
   }).catch((error: Error) => {
     throw new Error(error.name === "TimeoutError" ? "The request timed out. Please try again." : "Cannot reach the account service. Please try again shortly.");

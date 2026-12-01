@@ -56,6 +56,10 @@ Log in with `{ "email": "founder@example.com", "password": "Launch123!" }`. The 
 
 ## Mission 3: first five pages
 
+Registration also supports an optional picture for either role. On the setup step, choose an image to preview it, or continue without one. `POST /api/auth/register` accepts either the existing JSON body or multipart form data with a `details` JSON field and one optional `picture` file (JPG/PNG/WebP, up to 5 MB). The image is validated and normalized before the account is saved, so invalid uploads create no account.
+
+Both roles can choose a local picture under **My Profile > Change picture**. JPG, PNG and WebP files up to 5 MB save automatically. The authenticated owner-only `PUT /api/users/:userId/picture` accepts the image as a binary request body; Sharp validates and converts it to a 512px square WebP without photo metadata, stored in MongoDB. Authenticated `GET /api/users/:userId/picture` serves it. Profile and related job/application responses include only a picture version, keeping image bytes out of list payloads.
+
 The PDF explicitly permits one combined collection or separate mentor/startup collections. This project keeps the existing `users` collection and its `role` field (the PDF calls the discriminator `type`), so existing accounts continue to work. Mentors have `phone`, `skills`, `desc` and `acceptedJobs`; startups have `phone`, `representative`, `address` and `jobsPosted`. New profile fields and reference arrays have defaults; existing users can complete their profiles in My Profile.
 
 Jobs have `companyId`, `title`, `description`, `skillsRequired` and `status` (`Direct` or `Open`). Applications have `jobId`, `mentorId`, `companyId`, `applicationType` (`mentorToCompany` or `companyToMentor`), `status` (`pending`, `accepted`, `rejected`) and `acceptedStatus` (`done`, `rejected`, `in progress`). `acceptedStatus` only controls work after acceptance. A unique job/mentor index prevents duplicate applications or offers for the same pair.
@@ -122,11 +126,11 @@ References: [Mongoose validation](https://mongoosejs.com/docs/validation.html), 
 
    Do not put the key in a `NEXT_PUBLIC_` variable or paste it into chat. `backend/.env` is ignored by Git. The model is optional and must be available to your Cohere account.
 3. Start `npm run dev` from the root. Saving `backend/.env` restarts the development server; production requires a manual restart.
-4. Sign in, open **Chat with Cohere**, and ask, for example, "How do I find a mentor?" or "How does this project's backend work?" If the panel was already open while you added the key, click **Check again**.
+4. Open **Chat with Cohere** on the landing page (no login needed) or from your dashboard, and ask, for example, "How do I find a mentor?" or "How does this project's backend work?" If the panel was already open while you added the key, click **Check again**.
 
-Chat checks authenticated `GET /api/chat/status` for configuration, then sends messages to `POST /api/chat`. Status reports only whether a key is present, not whether Cohere has accepted it. Invalid keys, model access, usage limits and timeouts produce specific messages when a request is sent. A "Route not found" response means an older server is still running; stop it and relaunch `npm run dev`.
+Landing-page chat uses public `GET /api/public/chat/status` and `POST /api/public/chat`; it opens on the same page and needs neither a session nor MongoDB. Public messages are limited to 20 per IP per 10 minutes in each server process. Dashboard chat continues to use authenticated `GET /api/chat/status` and `POST /api/chat`. Status reports only whether a key is present, not whether Cohere has accepted it. Invalid keys, model access, usage limits and timeouts produce specific messages when a request is sent. A "Route not found" response means an older server is still running; stop it and relaunch `npm run dev`.
 
-The server sends a curated guide from `backend/data/projectContext.js`, the signed-in role, and up to two recent exchanges to Cohere. This lets it explain the features and architecture without uploading the repository or private database records. It cannot inspect live jobs/accounts or perform actions. Keep the guide updated when the project changes. Conversations live in the current browser component and reset on refresh.
+The server sends a curated guide from `backend/data/projectContext.js`, visitor context or the signed-in role, and up to two recent exchanges to Cohere. This lets it explain the features and architecture without uploading the repository or private database records. It cannot inspect live jobs/accounts or perform actions. Keep the guide updated when the project changes. Conversations live in the current browser component and reset on refresh.
 
 In the startup dashboard, create a job, enter a title and choose **Draft description with Cohere** while the description is empty. Only the title and drafting instructions are sent to Cohere. Edit the returned text before saving the job. Chat and drafting share the same server-side key and use [Cohere's v2 Chat API](https://docs.cohere.com/reference/chat).
 

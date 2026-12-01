@@ -1,4 +1,5 @@
-import { Router } from "express";
+import { Router, raw } from "express";
+import { getPicture, requirePictureOwner, updatePicture } from "../controllers/profilePicture.js";
 import { draftJobDescription } from "../controllers/jobDraft.js";
 import { chat, chatStatus } from "../controllers/chat.js";
 import { requireAuth, requireStartup } from "../middleware/auth.js";
@@ -16,6 +17,7 @@ router.param("userId", loadRecord(User, "profile", "Account"));
 router.param("jobId", loadRecord(Job, "job", "Job"));
 router.param("applicationId", loadRecord(Application, "application", "Application"));
 router.get("/users", workspace.listUsers);
+router.route("/users/:userId/picture").get(getPicture).put(requirePictureOwner, raw({ type: ["image/jpeg", "image/png", "image/webp"], limit: "5mb" }), updatePicture);
 router.route("/users/:userId").get(workspace.getUser).patch(workspace.updateUser).delete(workspace.deleteUser);
 router.route("/jobs").get(workspace.listJobs).post(requireStartup, workspace.createJob);
 router.route("/jobs/:jobId").get(workspace.getJob).patch(requireStartup, workspace.updateJob).delete(requireStartup, workspace.deleteJob);

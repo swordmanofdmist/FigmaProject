@@ -33,6 +33,11 @@ export function Avatar({
 }: {
   person: Person;
 }) {
+  if (person.pictureVersion) {
+    return <span className="workspace-avatar workspace-portrait-avatar" aria-hidden="true">
+      <Image src={`/api/users/${person.id || person._id}/picture?v=${person.pictureVersion}`} alt="" width={100} height={100} unoptimized />
+    </span>;
+  }
   if (person.role === "startup") {
     return <span className="workspace-avatar workspace-startup-avatar" aria-hidden="true">
       <Image src="/assets/startup-avatar.png" alt="" width={100} height={100} sizes="100px" />

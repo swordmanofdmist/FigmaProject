@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { ChangeEvent, FormEvent, useState } from "react";
+import Image from "next/image";
+import { ChangeEvent, FormEvent, useEffect, useRef, useState } from "react";
 import AuthPromo from "../components/AuthPromo";
 import BrandMark from "../components/BrandMark";
 import { authRequest } from "../lib/auth";
 
 type Credentials = { email: string; username: string; password: string; role: "startup" | "mentor" };
+type Picture = { file: File; preview: string };
 
 function AccountStep({ account, onChange, onContinue }: { account: Credentials; onChange: (account: Credentials) => void; onContinue: (account: Credentials) => void }) {
   const { email, username, password, role } = account;
@@ -72,14 +74,21 @@ function AccountStep({ account, onChange, onContinue }: { account: Credentials; 
   );
 }
 
-function SetupStep({ account, onBack, onComplete }: { account: Credentials; onBack: () => void; onComplete: () => void }) {
-  const [logoName, setLogoName] = useState("");
+function SetupStep({ account, picture, onPictureChange, onBack, onComplete }: { account: Credentials; picture: Picture | null; onPictureChange: (picture: Picture | null) => void; onBack: () => void; onComplete: () => void }) {
+  const pictureInput = useRef<HTMLInputElement>(null);
+  const [pictureError, setPictureError] = useState("");
   const [completed, setCompleted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   function chooseLogo(event: ChangeEvent<HTMLInputElement>) {
-    setLogoName(event.target.files?.[0]?.name ?? "");
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setPictureError("");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) return setPictureError("Choose a JPG, PNG or WebP picture.");
+    if (file.size > 5 * 1024 * 1024) return setPictureError("Choose a picture smaller than 5 MB.");
+    onPictureChange({ file, preview: URL.createObjectURL(file) });
   }
 
   async function register(event: FormEvent<HTMLFormElement>) {
@@ -97,13 +106,17 @@ function SetupStep({ account, onBack, onComplete }: { account: Credentials; onBa
     setBusy(true);
     setError("");
     try {
-      await authRequest("register", {
+      const details = {
         ...account,
         name,
         representative,
         address,
         mentorEmail,
-      });
+      };
+      const submission = new FormData();
+      submission.append("details", JSON.stringify(details));
+      if (picture) submission.append("picture", picture.file);
+      await authRequest("register", picture ? submission : details);
       setCompleted(true);
       onComplete();
     } catch (error) {
@@ -127,17 +140,17 @@ function SetupStep({ account, onBack, onComplete }: { account: Credentials; onBa
 
   return (
     <div className="register-form-content register-setup-step">
-      <button className="register-back" type="button" onClick={onBack} aria-label="Back to account details">←</button>
+      <button className="register-back" type="button" disabled={busy} onClick={onBack} aria-label="Back to account details">←</button>
       <BrandMark className="register-form-mark" />
       <h2>SETUP {account.role.toUpperCase()} ACCOUNT</h2>
       <label className="startup-logo-picker">
-        <input type="file" accept="image/*" onChange={chooseLogo} />
-        <span className="briefcase-icon" aria-hidden="true">
+        <input ref={pictureInput} type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose profile picture" onChange={chooseLogo} disabled={busy} />
+        {picture ? <Image className="register-picture-preview" src={picture.preview} alt="Selected profile picture" width={116} height={116} unoptimized /> : <span className="briefcase-icon" aria-hidden="true">
           <svg viewBox="0 0 64 64">
             <rect x="10" y="20" width="44" height="31" rx="6" />
             <path d="M24 20v-5c0-3 2-5 5-5h6c3 0 5 2 5 5v5M10 32h44M27 32v5h10v-5" />
           </svg>
-        </span>
+        </span>}
         <span className="camera-icon" aria-hidden="true">
           <svg viewBox="0 0 32 32">
             <path d="M10 9 12 6h8l2 3h3a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V12a3 3 0 0 1 3-3h3Z" />
@@ -145,7 +158,13 @@ function SetupStep({ account, onBack, onComplete }: { account: Credentials; onBa
           </svg>
         </span>
       </label>
-      {logoName && <span className="chosen-logo-name">{logoName}</span>}
+      <div className="register-picture-details">
+        <button type="button" disabled={busy} onClick={() => pictureInput.current?.click()}>{picture ? "Change picture" : "Choose picture (optional)"}</button>
+        {picture && <button type="button" disabled={busy} onClick={() => { onPictureChange(null); setPictureError(""); }}>Remove</button>}
+        <p>JPG, PNG or WebP · Up to 5 MB</p>
+        {picture && <span className="chosen-logo-name">{picture.file.name}</span>}
+        {pictureError && <p className="auth-error" role="alert">{pictureError}</p>}
+      </div>
       <form className="register-form setup-form" onSubmit={register} noValidate>
         <label className="register-floating-field">
           <span>{account.role === "startup" ? "Startup Name" : "Full Name"}</span>
@@ -177,6 +196,8 @@ function SetupStep({ account, onBack, onComplete }: { account: Credentials; onBa
 export default function RegisterFlow() {
   const [step, setStep] = useState<1 | 2>(1);
   const [account, setAccount] = useState<Credentials>({ email: "", username: "", password: "", role: "startup" });
+  const [picture, setPicture] = useState<Picture | null>(null);
+  useEffect(() => () => { if (picture) URL.revokeObjectURL(picture.preview); }, [picture]);
 
   return (
     <main className="register-page">
@@ -185,7 +206,7 @@ export default function RegisterFlow() {
         {step === 1 ? (
           <AccountStep account={account} onChange={setAccount} onContinue={(details) => { setAccount(details); setStep(2); }} />
         ) : (
-          <SetupStep account={account} onBack={() => setStep(1)} onComplete={() => setAccount((current) => ({ ...current, password: "" }))} />
+          <SetupStep account={account} picture={picture} onPictureChange={setPicture} onBack={() => setStep(1)} onComplete={() => { setAccount((current) => ({ ...current, password: "" })); setPicture(null); }} />
         )}
       </section>
     </main>

@@ -1,6 +1,7 @@
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import type { Account } from "../lib/auth";
+import ProfilePicture from "./ProfilePicture";
 import { personName, splitSkills, workspaceRequest, type Application, type Job, type Person, type Profile, type Workspace } from "../lib/workspace";
 import { Field, Heading, Modal, errorMessage, label, type Mutate } from "./components";
 export function ProfileView({
@@ -43,6 +44,7 @@ export function ProfileView({
   }
   return <section>
     <Heading eyebrow="MAKE YOURSELF KNOWN" title="My Profile" description={`${profile.email} · ${label(profile.role)} account`} />
+    <ProfilePicture profile={profile} busy={busy} onMutate={onMutate} />
     <form className="workspace-panel workspace-form" onSubmit={save}>
       <Field title={profile.role === "startup" ? "Startup Name" : "Full Name"}><input name="name" defaultValue={profile.name} maxLength={120} required /></Field>
       <Field title="Phone"><input name="phone" type="tel" defaultValue={profile.phone} maxLength={60} /></Field>

@@ -1,6 +1,7 @@
 import type { Account } from "./auth";
 export type Person = Pick<Account, "id" | "name" | "username" | "role"> & {
   _id?: string;
+  pictureVersion?: string;
   skills?: string[];
   desc?: string;
 };
@@ -43,9 +44,9 @@ export async function workspaceRequest<T>(path: string, method = "GET", body?: o
   const response = await fetch(`/api/${path}`, {
     method,
     headers: body ? {
-      "Content-Type": "application/json"
+      "Content-Type": body instanceof Blob ? body.type : "application/json"
     } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
+    body: body ? body instanceof Blob ? body : JSON.stringify(body) : undefined,
     cache: "no-store",
     signal: signal ?? AbortSignal.timeout(15000)
   });

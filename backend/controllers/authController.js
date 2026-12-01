@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 import { requireAuth } from "../middleware/auth.js";
+import { preparePicture } from "./profilePicture.js";
 
 const cookieOptions = {
   httpOnly: true,
@@ -36,6 +37,13 @@ export async function register(req, res) {
   const user = new User({ email, username, password: "pending", role, name, phone,
     ...(role === "mentor" ? { skills, desc } : { representative, address, mentorEmail }) });
   await user.validate();
+  if (req.file) {
+    try {
+      Object.assign(user, await preparePicture(req.file.buffer));
+    } catch (error) {
+      return res.status(400).json({ message: error.message });
+    }
+  }
   user.password = await bcrypt.hash(password, 12);
   await user.save();
   res.status(201).json({ message: "Account created. You can now log in.", user: publicUser(user) });

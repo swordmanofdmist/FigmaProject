@@ -3,6 +3,7 @@ import cookieParser from "cookie-parser";
 import mongoose from "mongoose";
 import authRoutes from "./routes/authRoutes.js";
 import workspaceRoutes from "./routes/workspaceRoutes.js";
+import publicChatRoutes from "./routes/publicChatRoutes.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -16,6 +17,8 @@ app.get("/api/health", (req, res) => {
   const ready = mongoose.connection.readyState === 1;
   res.status(ready ? 200 : 503).json({ status: ready ? "ready" : "unavailable" });
 });
+// Public chat does not use MongoDB or require a session.
+app.use("/api/public/chat", publicChatRoutes);
 app.use("/api", (req, res, next) => {
   if (mongoose.connection.readyState !== 1) return res.status(503).json({ message: "The database is unavailable. Please try again shortly." });
   next();

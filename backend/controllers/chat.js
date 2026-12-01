@@ -13,8 +13,11 @@ export async function chat(req, res) {
     return res.status(400).json({ message: "Send a message of up to 1200 characters." });
   }
   try {
+    const audience = req.user
+      ? `a signed-in ${req.user.role}. Explain the project and give practical instructions appropriate to their role.`
+      : "a visitor who has not signed in. Explain the project and how mentors and startups can get started. Chat does not require an account. Explain that registration or login is needed only for workspace actions such as posting jobs or applying. Do not claim the visitor is signed in or has a particular role.";
     const reply = await cohereReply([
-      { role: "system", content: `You are the Mentor Token project assistant for a signed-in ${req.user.role}. Explain the project and give practical instructions appropriate to their role. Answer concisely in plain text.\n\n${projectContext}` },
+      { role: "system", content: `You are the Mentor Token project assistant for ${audience} Answer concisely in plain text.\n\n${projectContext}` },
       ...messages.map(({ role, content }) => ({ role, content }))
     ]);
     return res.json({ reply });

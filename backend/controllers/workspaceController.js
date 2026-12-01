@@ -8,7 +8,7 @@ const participant = (user, app) => String(app.companyId) === user.id || String(a
 const applicationQuery = user => ({
   [user.role === "startup" ? "companyId" : "mentorId"]: user._id
 });
-const profileFields = "name username role skills desc";
+const profileFields = "name username role skills desc pictureVersion";
 const populateApplication = record => record.populate([{
   path: "jobId"
 }, {
@@ -24,6 +24,7 @@ export function publicProfile(user) {
     name: user.name,
     username: user.username,
     role: user.role,
+    pictureVersion: user.pictureVersion,
     skills: user.skills,
     desc: user.desc
   };

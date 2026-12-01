@@ -582,6 +582,32 @@ body:has(.dashboard-shell) {
   font-weight: 700;
 }
 
+.profile-picture {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.profile-picture .workspace-avatar {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+}
+
+.profile-picture > div {
+  flex: 1 1 200px;
+}
+
+.profile-picture p {
+  margin: 10px 0 4px;
+}
+
+.profile-picture small {
+  color: #8291a5;
+}
+
 .workspace-mentor .dashboard-company .workspace-avatar {
   background: #dff4ef;
   color: #26776c;

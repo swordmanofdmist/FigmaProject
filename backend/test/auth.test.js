@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import sharp from "sharp";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import app from "../app.js";
 import User from "../models/User.js";
@@ -135,4 +136,62 @@ test("malformed JSON returns a helpful error", async () => {
   const response = await fetch(`${baseUrl}/register`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{" });
   assert.equal(response.status, 400);
   assert.equal((await response.json()).message, "Invalid or oversized request body.");
+});
+
+async function registerWithPicture(details, bytes, mime = "image/png", field = "picture") {
+  const form = new FormData();
+  form.append("details", typeof details === "string" ? details : JSON.stringify(details));
+  if (bytes !== undefined) form.append(field, new Blob([bytes], { type: mime }), "profile.png");
+  const response = await fetch(`${baseUrl}/register`, { method: "POST", body: form });
+  return { response, data: await response.json() };
+}
+
+test("startup and mentor registration saves optional pictures with the account and makes them available after login", async () => {
+  const picture = await sharp({ create: { width: 800, height: 400, channels: 3, background: "#655cff" } }).png().withMetadata().toBuffer();
+  for (const role of ["startup", "mentor"]) {
+    const details = { ...account, email: `picture-${role}@example.com`, username: `picture-${role}`, role };
+    const { response, data } = await registerWithPicture(details, picture);
+    assert.equal(response.status, 201);
+    assert.equal(data.user.picture, undefined);
+    assert.equal(data.user.password, undefined);
+    const stored = await User.findById(data.user.id).select("+picture +password");
+    assert.ok(stored.pictureVersion);
+    assert.ok(await bcrypt.compare(details.password, stored.password));
+    const metadata = await sharp(stored.picture).metadata();
+    assert.equal(metadata.format, "webp");
+    assert.equal(metadata.width, 512);
+    assert.equal(metadata.height, 512);
+    assert.equal(metadata.exif, undefined);
+    const { data: login } = await post("login", details);
+    const headers = { Authorization: `Bearer ${login.token}` };
+    const profile = await (await fetch(`${baseUrl.replace('/auth', '')}/users/${data.user.id}`, { headers })).json();
+    assert.equal(profile.user.pictureVersion, stored.pictureVersion);
+    const downloaded = await fetch(`${baseUrl.replace('/auth', '')}/users/${data.user.id}/picture`, { headers });
+    assert.equal(downloaded.status, 200);
+    assert.deepEqual(Buffer.from(await downloaded.arrayBuffer()), Buffer.from(stored.picture));
+    assert.equal((await registerWithPicture(details, picture)).response.status, 409);
+    assert.equal(await User.countDocuments({ email: details.email }), 1);
+  }
+  const withoutPicture = { ...account, email: "multipart-no-picture@example.com", username: "multipart-no-picture" };
+  assert.equal((await registerWithPicture(withoutPicture)).response.status, 201);
+  assert.equal((await User.findOne({ email: withoutPicture.email }).select("+picture")).picture, undefined);
+});
+
+test("invalid registration pictures and malformed multipart fields do not create accounts", async () => {
+  const details = { ...account, email: "invalid-picture@example.com", username: "invalid-picture" };
+  const cases = [
+    [details, Buffer.from("corrupt image"), "image/png", "picture", 400],
+    [details, Buffer.alloc(0), "image/jpeg", "picture", 400],
+    [details, Buffer.from("text"), "text/plain", "picture", 400],
+    [details, Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>'), "image/png", "picture", 400],
+    [details, Buffer.alloc(5 * 1024 * 1024 + 1), "image/png", "picture", 413],
+    [details, Buffer.from("text"), "image/png", "unknownField", 400],
+    ["{", undefined, undefined, undefined, 400],
+    ["null", undefined, undefined, undefined, 400],
+    ["[]", undefined, undefined, undefined, 400],
+  ];
+  for (const [fields, bytes, mime, field, expected] of cases) {
+    assert.equal((await registerWithPicture(fields, bytes, mime, field)).response.status, expected);
+    assert.equal(await User.exists({ email: details.email }), null);
+  }
 });

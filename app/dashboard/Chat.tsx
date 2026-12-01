@@ -1,3 +1,5 @@
+"use client";
+
 import { FormEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { workspaceRequest } from "../lib/workspace";
 
@@ -8,7 +10,8 @@ function subscribeToHash(onChange: () => void) {
   return () => window.removeEventListener("hashchange", onChange);
 }
 
-export default function Chat() {
+export default function Chat({ publicAccess = false }: { publicAccess?: boolean }) {
+  const endpoint = publicAccess ? "public/chat" : "chat";
   const hash = useSyncExternalStore(subscribeToHash, () => window.location.hash, () => "");
   const [manualOpen, setOpen] = useState<boolean | null>(null);
   const open = manualOpen ?? hash === "#chat";
@@ -22,7 +25,7 @@ export default function Chat() {
   useEffect(() => {
     if (!open) return;
     const controller = new AbortController();
-    workspaceRequest<{ configured: boolean }>("chat/status", "GET", undefined, AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]))
+    workspaceRequest<{ configured: boolean }>(`${endpoint}/status`, "GET", undefined, AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]))
       .then(({ configured }) => {
         if (!controller.signal.aborted) setConnection(configured ? "ready" : "unconfigured");
       })
@@ -33,7 +36,7 @@ export default function Chat() {
         }
       });
     return () => controller.abort();
-  }, [open, connectionAttempt]);
+  }, [open, connectionAttempt, endpoint]);
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [messages, open, pending]);
@@ -49,7 +52,7 @@ export default function Chat() {
     setError("");
     try {
       const recent = history.slice(-5).map(({ role, content }) => ({ role, content: content.slice(0, 1200) }));
-      const { reply } = await workspaceRequest<{ reply: string }>("chat", "POST", { messages: recent }, AbortSignal.timeout(30000));
+      const { reply } = await workspaceRequest<{ reply: string }>(endpoint, "POST", { messages: recent }, AbortSignal.timeout(30000));
       setMessages([...history, { role: "assistant", content: reply }]);
     } catch (err) {
       setMessages(messages);
